@@ -1,0 +1,161 @@
+{
+  "extension_name": {
+    "message": "Quiet News Reader"
+  },
+  "extension_description": {
+    "message": "対応ニュースサイトで読みやすいクリーン表示にする拡張機能。DOM/CSS最適化のみ。"
+  },
+  "action_default_title": {
+    "message": "クリーン表示を切り替える"
+  },
+  "command_toggle_clean_mode_description": {
+    "message": "現在のタブでクリーン表示を切り替え"
+  },
+  "common_on": {
+    "message": "ON"
+  },
+  "common_off": {
+    "message": "OFF"
+  },
+  "common_enabled": {
+    "message": "有効"
+  },
+  "common_disabled": {
+    "message": "無効"
+  },
+  "popup_title": {
+    "message": "Clean Reading Mode"
+  },
+  "popup_site_loading": {
+    "message": "読み込み中..."
+  },
+  "popup_toggle_clean": {
+    "message": "このタブでクリーン表示"
+  },
+  "popup_enable_site": {
+    "message": "このサイトで有効化"
+  },
+  "popup_auto_apply": {
+    "message": "このサイトで自動適用"
+  },
+  "popup_open_options": {
+    "message": "詳細設定"
+  },
+  "popup_report_broken": {
+    "message": "レイアウト報告"
+  },
+  "popup_site_label_unsupported_tab": {
+    "message": "このタブは対象外です"
+  },
+  "popup_status_no_valid_page": {
+    "message": "有効なページが見つかりません"
+  },
+  "popup_status_unsupported_site": {
+    "message": "未対応サイトです"
+  },
+  "popup_status_rule_pack": {
+    "message": "$1 / $2"
+  },
+  "popup_rule_pack_none": {
+    "message": "ルール未検出"
+  },
+  "popup_status_reload_required": {
+    "message": "ページ再読み込み後に反映されます"
+  },
+  "popup_status_toggle_failed": {
+    "message": "切り替えに失敗しました"
+  },
+  "popup_status_clean_mode": {
+    "message": "クリーン表示: $1"
+  },
+  "popup_status_site_enabled": {
+    "message": "このサイト: $1"
+  },
+  "popup_status_auto_apply": {
+    "message": "自動適用: $1"
+  },
+  "popup_status_report_logged": {
+    "message": "レイアウト報告を記録しました"
+  },
+  "options_page_title": {
+    "message": "Quiet News Reader 設定"
+  },
+  "options_title": {
+    "message": "Quiet News Reader"
+  },
+  "options_subtitle": {
+    "message": "読みやすさ・余白・サイト別の整理ルールを調整できます。"
+  },
+  "options_section_global": {
+    "message": "グローバル設定"
+  },
+  "options_label_font_size": {
+    "message": "フォントサイズ (px)"
+  },
+  "options_label_line_height": {
+    "message": "行間"
+  },
+  "options_label_max_width": {
+    "message": "本文最大幅 (px)"
+  },
+  "options_label_paragraph_spacing": {
+    "message": "段落間隔 (em)"
+  },
+  "options_label_theme_mode": {
+    "message": "テーマ"
+  },
+  "options_theme_system": {
+    "message": "システム"
+  },
+  "options_theme_light": {
+    "message": "ライト"
+  },
+  "options_theme_dark": {
+    "message": "ダーク"
+  },
+  "options_label_auto_apply_default": {
+    "message": "対応サイトでデフォルト自動適用"
+  },
+  "options_label_debug_mode": {
+    "message": "デバッグログを有効化（selectorのヒット数を表示）"
+  },
+  "options_label_use_sync": {
+    "message": "利用可能なら chrome.storage.sync を使用"
+  },
+  "options_section_site": {
+    "message": "サイト別オーバーライド"
+  },
+  "options_section_site_desc": {
+    "message": "1行ごとに1設定。URLパターンではワイルドカード `*` が使えます。"
+  },
+  "options_button_reset": {
+    "message": "デフォルトに戻す"
+  },
+  "options_site_card_title": {
+    "message": "$1 ($2)"
+  },
+  "options_site_enable": {
+    "message": "このサイトで有効"
+  },
+  "options_site_auto_apply": {
+    "message": "このサイトで自動適用"
+  },
+  "options_site_custom_selectors": {
+    "message": "追加で隠すセレクタ"
+  },
+  "options_site_exclude_patterns": {
+    "message": "除外URLパターン"
+  },
+  "options_status_loaded": {
+    "message": "読み込み済み"
+  },
+  "options_status_saving": {
+    "message": "保存中..."
+  },
+  "options_status_saved": {
+    "message": "保存しました"
+  },
+  "options_status_reset": {
+    "message": "デフォルトに戻しました"
+  }
+}

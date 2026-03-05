@@ -1,0 +1,20 @@
+{
+  "name": "quiet-news-reader",
+  "version": "0.1.10",
+  "description": "Manifest V3 Chrome extension for cleaner reading on Japanese news sites",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.23",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

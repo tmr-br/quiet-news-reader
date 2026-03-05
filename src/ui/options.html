@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="options_page_title">Quiet News Reader Options</title>
+    <style>
+      :root {
+        --bg-a: #f8f1e6;
+        --bg-b: #f3e7d7;
+        --card: rgba(255, 251, 245, 0.94);
+        --line: #dcc8b1;
+        --ink: #2c241b;
+        --muted: #6c5d4f;
+        --accent: #8b4a24;
+        --accent-ink: #4f2813;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(240px 170px at 5% -10%, #efd5b6 0%, transparent 65%),
+          radial-gradient(320px 190px at 100% 0%, #f4dfc7 0%, transparent 65%),
+          linear-gradient(160deg, var(--bg-a), var(--bg-b));
+        font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+      }
+
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 18px 16px 24px;
+      }
+
+      .hero {
+        margin-bottom: 14px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        border: 1px solid #d5bea4;
+        background: linear-gradient(140deg, rgba(255, 246, 235, 0.92), rgba(253, 244, 233, 0.78));
+        box-shadow: 0 12px 28px rgba(81, 50, 24, 0.12);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        line-height: 1.1;
+      }
+
+      .hero p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .panel {
+        margin-bottom: 14px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 8px 20px rgba(81, 50, 24, 0.08);
+        overflow: hidden;
+      }
+
+      .panel-head {
+        padding: 12px 14px;
+        border-bottom: 1px solid #e6d6c4;
+        background: linear-gradient(180deg, rgba(255, 248, 240, 0.92), rgba(255, 252, 248, 0.75));
+      }
+
+      .panel-head h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .panel-head p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .panel-body {
+        padding: 14px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+      }
+
+      label {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 5px;
+      }
+
+      input[type="number"],
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid #ceb59c;
+        background: #fffdf8;
+        border-radius: 9px;
+        padding: 9px;
+        box-sizing: border-box;
+        color: var(--ink);
+        font-size: 14px;
+      }
+
+      textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 0 0;
+      }
+
+      .check input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+
+      .site-card {
+        border: 1px solid #e2d2bf;
+        border-radius: 12px;
+        padding: 12px;
+        margin-top: 10px;
+        background: linear-gradient(180deg, rgba(255, 251, 244, 0.9), rgba(255, 248, 240, 0.7));
+      }
+
+      .site-card h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 4px;
+      }
+
+      button {
+        border: 1px solid #bf9a77;
+        border-radius: 10px;
+        background: linear-gradient(180deg, #f8eee4, #efdfcf);
+        color: var(--accent-ink);
+        padding: 10px 13px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      #status {
+        position: fixed;
+        right: 14px;
+        bottom: 14px;
+        z-index: 20;
+        border: 1px solid #caa989;
+        border-radius: 999px;
+        background: rgba(255, 250, 243, 0.97);
+        color: #6f573f;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        padding: 8px 12px;
+        box-shadow: 0 10px 20px rgba(80, 50, 26, 0.14);
+        opacity: 0;
+        transform: translateY(6px);
+        pointer-events: none;
+        transition: opacity 180ms ease, transform 180ms ease;
+      }
+
+      #status.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      #status[data-tone="saving"] {
+        color: #6b553e;
+      }
+
+      #status[data-tone="saved"] {
+        color: #2f6f44;
+      }
+
+      #status[data-tone="reset"] {
+        color: #7a5b1b;
+      }
+
+      @media (max-width: 760px) {
+        main {
+          padding: 14px 12px 18px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+
+        .actions {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <h1 data-i18n="options_title">Quiet News Reader</h1>
+        <p data-i18n="options_subtitle">
+          Tune readability, spacing, and per-site cleanup behavior.
+        </p>
+      </section>
+
+      <section class="panel">
+        <header class="panel-head">
+          <h2 data-i18n="options_section_global">Global defaults</h2>
+        </header>
+        <div class="panel-body">
+          <div class="grid">
+            <div>
+              <label for="fontSize" data-i18n="options_label_font_size">Font size (px)</label>
+              <input id="fontSize" type="number" min="14" max="32" step="1" />
+            </div>
+            <div>
+              <label for="lineHeight" data-i18n="options_label_line_height">Line height</label>
+              <input id="lineHeight" type="number" min="1.2" max="2.4" step="0.05" />
+            </div>
+            <div>
+              <label for="maxWidth" data-i18n="options_label_max_width">
+                Article max width (px)
+              </label>
+              <input id="maxWidth" type="number" min="560" max="1100" step="10" />
+            </div>
+            <div>
+              <label for="paragraphSpacing" data-i18n="options_label_paragraph_spacing">
+                Paragraph spacing (em)
+              </label>
+              <input id="paragraphSpacing" type="number" min="0.4" max="1.8" step="0.05" />
+            </div>
+          </div>
+
+          <label class="check">
+            <input id="autoApplyDefault" type="checkbox" />
+            <span data-i18n="options_label_auto_apply_default">
+              Global auto-apply on supported sites
+            </span>
+          </label>
+          <label class="check">
+            <input id="debugMode" type="checkbox" />
+            <span data-i18n="options_label_debug_mode">
+              Debug mode (log hidden selector results in console)
+            </span>
+          </label>
+          <label class="check">
+            <input id="useSyncStorage" type="checkbox" />
+            <span data-i18n="options_label_use_sync">
+              Use chrome.storage.sync when available
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <header class="panel-head">
+          <h2 data-i18n="options_section_site">Per-site overrides</h2>
+          <p data-i18n="options_section_site_desc">
+            One value per line. URL patterns support wildcard `*`.
+          </p>
+        </header>
+        <div class="panel-body">
+          <div id="siteOverrides"></div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button id="reset" type="button" data-i18n="options_button_reset">Reset defaults</button>
+      </div>
+
+      <span id="status" aria-live="polite"></span>
+    </main>
+    <script src="./options.js"></script>
+  </body>
+</html>

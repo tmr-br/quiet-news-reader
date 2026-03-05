@@ -1,0 +1,161 @@
+{
+  "extension_name": {
+    "message": "Quiet News Reader"
+  },
+  "extension_description": {
+    "message": "Chrome extension for cleaner article reading on supported news sites. DOM/CSS optimization only."
+  },
+  "action_default_title": {
+    "message": "Toggle clean reading mode"
+  },
+  "command_toggle_clean_mode_description": {
+    "message": "Toggle clean reading mode on the current tab"
+  },
+  "common_on": {
+    "message": "ON"
+  },
+  "common_off": {
+    "message": "OFF"
+  },
+  "common_enabled": {
+    "message": "Enabled"
+  },
+  "common_disabled": {
+    "message": "Disabled"
+  },
+  "popup_title": {
+    "message": "Clean Reading Mode"
+  },
+  "popup_site_loading": {
+    "message": "Loading..."
+  },
+  "popup_toggle_clean": {
+    "message": "Enable clean mode on this tab"
+  },
+  "popup_enable_site": {
+    "message": "Enable on this site"
+  },
+  "popup_auto_apply": {
+    "message": "Auto-apply on this site"
+  },
+  "popup_open_options": {
+    "message": "Options"
+  },
+  "popup_report_broken": {
+    "message": "Report layout issue"
+  },
+  "popup_site_label_unsupported_tab": {
+    "message": "This tab is not supported"
+  },
+  "popup_status_no_valid_page": {
+    "message": "No valid page found"
+  },
+  "popup_status_unsupported_site": {
+    "message": "This site is not supported"
+  },
+  "popup_status_rule_pack": {
+    "message": "$1 / $2"
+  },
+  "popup_rule_pack_none": {
+    "message": "No rule pack"
+  },
+  "popup_status_reload_required": {
+    "message": "Reload the page to apply changes"
+  },
+  "popup_status_toggle_failed": {
+    "message": "Failed to toggle clean mode"
+  },
+  "popup_status_clean_mode": {
+    "message": "Clean mode: $1"
+  },
+  "popup_status_site_enabled": {
+    "message": "This site: $1"
+  },
+  "popup_status_auto_apply": {
+    "message": "Auto-apply: $1"
+  },
+  "popup_status_report_logged": {
+    "message": "Layout report has been logged"
+  },
+  "options_page_title": {
+    "message": "Quiet News Reader Options"
+  },
+  "options_title": {
+    "message": "Quiet News Reader"
+  },
+  "options_subtitle": {
+    "message": "Tune readability, spacing, and per-site cleanup behavior."
+  },
+  "options_section_global": {
+    "message": "Global defaults"
+  },
+  "options_label_font_size": {
+    "message": "Font size (px)"
+  },
+  "options_label_line_height": {
+    "message": "Line height"
+  },
+  "options_label_max_width": {
+    "message": "Article max width (px)"
+  },
+  "options_label_paragraph_spacing": {
+    "message": "Paragraph spacing (em)"
+  },
+  "options_label_theme_mode": {
+    "message": "Theme mode"
+  },
+  "options_theme_system": {
+    "message": "System"
+  },
+  "options_theme_light": {
+    "message": "Light"
+  },
+  "options_theme_dark": {
+    "message": "Dark"
+  },
+  "options_label_auto_apply_default": {
+    "message": "Global auto-apply on supported sites"
+  },
+  "options_label_debug_mode": {
+    "message": "Debug mode (log hidden selector results in console)"
+  },
+  "options_label_use_sync": {
+    "message": "Use chrome.storage.sync when available"
+  },
+  "options_section_site": {
+    "message": "Per-site overrides"
+  },
+  "options_section_site_desc": {
+    "message": "One value per line. URL patterns support wildcard `*`."
+  },
+  "options_button_reset": {
+    "message": "Reset defaults"
+  },
+  "options_site_card_title": {
+    "message": "$1 ($2)"
+  },
+  "options_site_enable": {
+    "message": "Enable on this site"
+  },
+  "options_site_auto_apply": {
+    "message": "Auto-apply on this site"
+  },
+  "options_site_custom_selectors": {
+    "message": "Custom hide selectors"
+  },
+  "options_site_exclude_patterns": {
+    "message": "Exclude URL patterns"
+  },
+  "options_status_loaded": {
+    "message": "Loaded"
+  },
+  "options_status_saving": {
+    "message": "Saving..."
+  },
+  "options_status_saved": {
+    "message": "Saved"
+  },
+  "options_status_reset": {
+    "message": "Reset to defaults"
+  }
+}
