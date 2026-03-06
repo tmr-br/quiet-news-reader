@@ -3,7 +3,16 @@ import { getSettings } from "./core/storage";
 import { matchRulePack, resolveSiteKey } from "./rules/registry";
 import { toEffectiveSiteSettings } from "./core/types";
 
-async function ensureContentScript(tabId: number): Promise<boolean> {
+interface BackgroundDeps {
+  ensureContentScriptFn?: typeof ensureContentScript;
+  getSettingsFn?: typeof getSettings;
+  matchRulePackFn?: typeof matchRulePack;
+  resolveSiteKeyFn?: typeof resolveSiteKey;
+  sendMessageToTabFn?: typeof sendMessageToTab;
+  toEffectiveSiteSettingsFn?: typeof toEffectiveSiteSettings;
+}
+
+export async function ensureContentScript(tabId: number): Promise<boolean> {
   try {
     await chrome.scripting.executeScript({
       target: { tabId },
@@ -16,34 +25,51 @@ async function ensureContentScript(tabId: number): Promise<boolean> {
   }
 }
 
-async function sendMessageToTabWithRecovery<T>(
+export async function sendMessageToTabWithRecovery<T>(
   tabId: number,
   message:
     | { type: typeof MESSAGE_TYPES.CONTENT_TOGGLE }
-    | { type: typeof MESSAGE_TYPES.CONTENT_GET_STATUS }
+    | { type: typeof MESSAGE_TYPES.CONTENT_GET_STATUS },
+  deps: BackgroundDeps = {}
 ): Promise<T | null> {
-  const firstTry = await sendMessageToTab<T>(tabId, message);
+  const sendMessageToTabFn = deps.sendMessageToTabFn ?? sendMessageToTab;
+  const ensureContentScriptFn = deps.ensureContentScriptFn ?? ensureContentScript;
+
+  const firstTry = await sendMessageToTabFn<T>(tabId, message);
   if (firstTry) {
     return firstTry;
   }
 
-  const injected = await ensureContentScript(tabId);
+  const injected = await ensureContentScriptFn(tabId);
   if (!injected) {
     return null;
   }
 
-  return sendMessageToTab<T>(tabId, message);
+  return sendMessageToTabFn<T>(tabId, message);
 }
 
-async function toggleTab(tabId: number): Promise<ContentStatus | null> {
+export async function toggleTab(
+  tabId: number,
+  deps: BackgroundDeps = {}
+): Promise<ContentStatus | null> {
   return sendMessageToTabWithRecovery<ContentStatus>(tabId, {
     type: MESSAGE_TYPES.CONTENT_TOGGLE
-  });
+  }, deps);
 }
 
-async function getTabContext(tabId: number, url: string): Promise<TabContextResponse> {
-  const settings = await getSettings();
-  const pack = matchRulePack(url);
+export async function getTabContext(
+  tabId: number,
+  url: string,
+  deps: BackgroundDeps = {}
+): Promise<TabContextResponse> {
+  const getSettingsFn = deps.getSettingsFn ?? getSettings;
+  const matchRulePackFn = deps.matchRulePackFn ?? matchRulePack;
+  const resolveSiteKeyFn = deps.resolveSiteKeyFn ?? resolveSiteKey;
+  const toEffectiveSiteSettingsFn =
+    deps.toEffectiveSiteSettingsFn ?? toEffectiveSiteSettings;
+
+  const settings = await getSettingsFn();
+  const pack = matchRulePackFn(url);
 
   if (!pack) {
     return {
@@ -58,11 +84,11 @@ async function getTabContext(tabId: number, url: string): Promise<TabContextResp
   }
 
   const hostname = new URL(url).hostname;
-  const siteKey = resolveSiteKey(hostname);
-  const siteSettings = toEffectiveSiteSettings(settings, siteKey);
+  const siteKey = resolveSiteKeyFn(hostname);
+  const siteSettings = toEffectiveSiteSettingsFn(settings, siteKey);
   const status = await sendMessageToTabWithRecovery<ContentStatus>(tabId, {
     type: MESSAGE_TYPES.CONTENT_GET_STATUS
-  });
+  }, deps);
 
   return {
     supported: true,
