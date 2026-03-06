@@ -56,9 +56,15 @@ function installChromeForBackground() {
 }
 
 installChromeForBackground();
-const background = await import("../src/background.ts");
+let backgroundModulePromise = null;
+
+function loadBackground() {
+  backgroundModulePromise ??= import("../src/background.ts");
+  return backgroundModulePromise;
+}
 
 test("ensureContentScript returns true on successful injection and false on failure", async () => {
+  const background = await loadBackground();
   const originalScripting = chrome.scripting;
 
   chrome.scripting = {
@@ -84,6 +90,7 @@ test("ensureContentScript returns true on successful injection and false on fail
 });
 
 test("sendMessageToTabWithRecovery avoids injection when first send succeeds", async () => {
+  const background = await loadBackground();
   const calls = [];
   const response = await background.sendMessageToTabWithRecovery(1, {
     type: MESSAGE_TYPES.CONTENT_GET_STATUS
@@ -103,6 +110,7 @@ test("sendMessageToTabWithRecovery avoids injection when first send succeeds", a
 });
 
 test("sendMessageToTabWithRecovery reinjects content script and retries once", async () => {
+  const background = await loadBackground();
   let attempts = 0;
   const response = await background.sendMessageToTabWithRecovery(2, {
     type: MESSAGE_TYPES.CONTENT_TOGGLE
@@ -122,6 +130,7 @@ test("sendMessageToTabWithRecovery reinjects content script and retries once", a
 });
 
 test("toggleTab sends the correct background toggle message", async () => {
+  const background = await loadBackground();
   const response = await background.toggleTab(9, {
     async sendMessageToTabFn(tabId, message) {
       assert.equal(tabId, 9);
@@ -134,6 +143,7 @@ test("toggleTab sends the correct background toggle message", async () => {
 });
 
 test("getTabContext returns unsupported for unmatched URLs", async () => {
+  const background = await loadBackground();
   const response = await background.getTabContext(3, "https://example.com/", {
     async getSettingsFn() {
       return DEFAULT_SETTINGS;
@@ -155,6 +165,7 @@ test("getTabContext returns unsupported for unmatched URLs", async () => {
 });
 
 test("getTabContext returns site settings and status for supported URLs", async () => {
+  const background = await loadBackground();
   const response = await background.getTabContext(
     5,
     "https://www.yomiuri.co.jp/world/20260306-GYT1T00112/",

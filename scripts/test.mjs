@@ -1,11 +1,11 @@
 import { build } from "esbuild";
 import { spawn } from "node:child_process";
 import { mkdtemp, mkdir, readdir, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 
 const ROOT = process.cwd();
 const TEST_DIR = resolve(ROOT, "test");
+const TMP_BUILD_DIR = resolve(ROOT, ".tmp-tests");
 
 async function collectTestEntries(dir) {
   const entries = [];
@@ -31,13 +31,17 @@ async function bundleTests(entries, outDir) {
 
   for (const entry of entries) {
     const relativePath = relative(TEST_DIR, entry);
-    const outfile = resolve(outDir, relativePath);
+    const outfile = resolve(
+      outDir,
+      relativePath.replace(/\.test\.mjs$/, ".test.cjs")
+    );
     await mkdir(dirname(outfile), { recursive: true });
     await build({
       entryPoints: [entry],
       outfile,
       bundle: true,
-      format: "esm",
+      format: "cjs",
+      packages: "external",
       platform: "node",
       target: ["node22"],
       legalComments: "none",
@@ -75,7 +79,8 @@ try {
     throw new Error("No test files found under test/");
   }
 
-  outDir = await mkdtemp(join(tmpdir(), "qnr-tests-"));
+  await mkdir(TMP_BUILD_DIR, { recursive: true });
+  outDir = await mkdtemp(join(TMP_BUILD_DIR, "qnr-tests-"));
   const bundledEntries = await bundleTests(entries, outDir);
   await runNodeTests(bundledEntries);
 } finally {
