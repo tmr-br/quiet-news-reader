@@ -46,13 +46,13 @@ Quiet News Reader is a Manifest V3 Chrome Extension that adds a **Clean Reading 
 ### 1. Install dependencies
 
 ```bash
-npm install
+pnpm install
 ```
 
 ### 2. Build
 
 ```bash
-npm run build
+pnpm build
 ```
 
 Output is generated to `dist/`.
@@ -67,7 +67,13 @@ Output is generated to `dist/`.
 ## Development watch mode
 
 ```bash
-npm run dev
+pnpm dev
+```
+
+## Tests
+
+```bash
+pnpm test
 ```
 
 ## Keyboard shortcut

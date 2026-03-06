@@ -17,25 +17,31 @@ Requirements:
 Install dependencies:
 
 ```bash
-npm install
+pnpm install
 ```
 
 Build:
 
 ```bash
-npm run build
+pnpm build
 ```
 
 Watch mode:
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Type check:
 
 ```bash
-npm run typecheck
+pnpm typecheck
+```
+
+Test:
+
+```bash
+pnpm test
 ```
 
 Load in Chrome:
@@ -49,10 +55,11 @@ After code changes, rebuild `dist/` and reload the unpacked extension.
 
 ## Verification
 
-As of March 6, 2026, this repository does not provide `lint` or automated test scripts. Minimum verification after changes:
+Minimum verification after changes:
 
-1. `npm run typecheck`
-2. `npm run build`
+1. `pnpm test`
+2. `pnpm typecheck`
+3. `pnpm build`
 
 - If you change reading-mode behavior, verify apply and unapply on a Mainichi article page and at least one newly supported newspaper site.
 - If you change popup, background, or messaging behavior, verify toolbar toggling and the `Ctrl+Shift+L` / `Command+Shift+L` shortcut.
