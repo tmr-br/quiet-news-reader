@@ -1,7 +1,23 @@
+import { asahiRulePack } from "./asahi";
+import { chunichiRulePack } from "./chunichi";
+import { hokkaidoRulePack } from "./hokkaido";
 import { mainichiRulePack } from "./mainichi";
+import { nikkeiRulePack } from "./nikkei";
+import { sankeiRulePack } from "./sankei";
+import { tokyoRulePack } from "./tokyo";
 import type { RulePack } from "./types";
+import { yomiuriRulePack } from "./yomiuri";
 
-const RULE_PACKS: RulePack[] = [mainichiRulePack];
+const RULE_PACKS: RulePack[] = [
+  mainichiRulePack,
+  asahiRulePack,
+  yomiuriRulePack,
+  sankeiRulePack,
+  nikkeiRulePack,
+  tokyoRulePack,
+  chunichiRulePack,
+  hokkaidoRulePack
+];
 
 function wildcardToRegExp(pattern: string): RegExp {
   const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");

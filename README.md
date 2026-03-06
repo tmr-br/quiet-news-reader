@@ -18,9 +18,16 @@ Quiet News Reader is a Manifest V3 Chrome Extension that adds a **Clean Reading 
 - No external server required.
 - No browsing-history tracking beyond domain-level settings needed for extension behavior.
 
-## Current supported site
+## Current supported sites
 
-- `mainichi.jp` (conservative rule pack)
+- `mainichi.jp`
+- `asahi.com`
+- `yomiuri.co.jp`
+- `sankei.com`
+- `nikkei.com`
+- `tokyo-np.co.jp`
+- `chunichi.co.jp`
+- `hokkaido-np.co.jp`
 
 ## Architecture
 
@@ -70,9 +77,9 @@ npm run dev
   - Windows/Linux: `Ctrl+Shift+L`
   - macOS: `Command+Shift+L`
 
-## Mainichi selector tuning notes
+## Selector tuning notes
 
-Mainichi's DOM can change. If layout breaks:
+Supported news sites can change their DOM. If layout breaks:
 
 1. Open Options page.
 2. Enable **Debug mode**.

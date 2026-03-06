@@ -4,7 +4,7 @@
 
 Quiet News Reader is a Manifest V3 Chrome extension that adds a clean reading mode to supported news article pages.
 
-- Current support is limited to `mainichi.jp`.
+- Current support includes `mainichi.jp`, `asahi.com`, `yomiuri.co.jp`, `sankei.com`, `nikkei.com`, `tokyo-np.co.jp`, `chunichi.co.jp`, and `hokkaido-np.co.jp`.
 - The product improves readability through DOM and CSS changes only.
 - Do not add paywall bypassing, scraping pipelines, article redistribution, or external backend dependencies.
 
@@ -54,7 +54,7 @@ As of March 6, 2026, this repository does not provide `lint` or automated test s
 1. `npm run typecheck`
 2. `npm run build`
 
-- If you change reading-mode behavior, verify apply and unapply on a Mainichi article page.
+- If you change reading-mode behavior, verify apply and unapply on a Mainichi article page and at least one newly supported newspaper site.
 - If you change popup, background, or messaging behavior, verify toolbar toggling and the `Ctrl+Shift+L` / `Command+Shift+L` shortcut.
 - If you change settings behavior, verify persistence and restore after reload.
 
