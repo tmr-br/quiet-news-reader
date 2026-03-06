@@ -1,0 +1,74 @@
+name: Nightly Live Smoke
+
+on:
+  schedule:
+    - cron: "17 18 * * *"
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Optional site key to run
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-live-smoke
+  cancel-in-progress: false
+
+jobs:
+  live-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.5.2
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build extension
+        run: pnpm build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run live smoke
+        env:
+          LIVE_SMOKE_SITE: ${{ github.event.inputs.site || '' }}
+        run: |
+          if [ -n "$LIVE_SMOKE_SITE" ]; then
+            pnpm test:live -- --site="$LIVE_SMOKE_SITE"
+          else
+            pnpm test:live
+          fi
+
+      - name: Publish summary
+        if: always()
+        run: |
+          if [ -f test-results/live-smoke/summary.md ]; then
+            cat test-results/live-smoke/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload live smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-smoke-results
+          path: test-results/live-smoke
+          if-no-files-found: ignore

@@ -167,3 +167,99 @@ test("content controller resets manual override after url changes", async () => 
   assert.equal(controller.getManualOverride(), null);
   assert.equal(dom.window.document.querySelector(".sidebar").hidden, true);
 });
+
+test("content controller preloads during initial parse and clears preload after full apply", async () => {
+  const chromeStub = createChromeStub();
+  let readyState = "loading";
+  const listeners = new Map();
+  const preloadCalls = [];
+  let applied = false;
+  const doc = {
+    get readyState() {
+      return readyState;
+    },
+    addEventListener(type, listener) {
+      listeners.set(type, listener);
+    }
+  };
+  const loc = { href: "https://example.com/article/1" };
+
+  const pack = {
+    metadata: {
+      id: "example-pack",
+      name: "Example pack",
+      primaryHostname: "example.com",
+      hostnames: ["example.com"],
+      urlIncludePatterns: ["*://example.com/article/*"],
+      urlExcludePatterns: []
+    },
+    dom: {
+      hideSelectors: [".sidebar"]
+    },
+    css: "",
+    detection: {
+      findArticleRoot: () => null
+    },
+    debugSelectors: []
+  };
+
+  const pipeline = {
+    apply() {
+      applied = true;
+      return {
+        hiddenCount: 1,
+        selectorHits: { ".sidebar": 1 },
+        articleFound: true,
+        rulePackId: "example-pack"
+      };
+    },
+    unapply() {
+      applied = false;
+    },
+    getStatus() {
+      return {
+        applied,
+        rulePackId: applied ? "example-pack" : null,
+        hiddenCount: applied ? 1 : 0
+      };
+    }
+  };
+
+  const preloadPipeline = {
+    apply() {
+      preloadCalls.push("apply");
+    },
+    clear() {
+      preloadCalls.push("clear");
+    },
+    isApplied() {
+      return preloadCalls.includes("apply") && !preloadCalls.includes("clear");
+    }
+  };
+
+  const controller = createContentController({
+    chromeApi: chromeStub,
+    doc,
+    loc,
+    urlCtor: URL,
+    pipeline,
+    preloadPipeline,
+    getSettingsFn: async () => DEFAULT_SETTINGS,
+    matchRulePackFn: () => pack,
+    resolveSiteKeyFn: () => "example.com",
+    startPageObserverFn: () => ({ disconnect() {} })
+  });
+
+  controller.init();
+  await flush();
+
+  assert.deepEqual(preloadCalls, ["apply"]);
+  assert.equal(applied, false);
+
+  readyState = "interactive";
+  listeners.get("DOMContentLoaded")();
+  await flush();
+
+  assert.deepEqual(preloadCalls, ["apply", "clear"]);
+  assert.equal(applied, true);
+});

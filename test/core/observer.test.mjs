@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { startPageObserver } from "../../src/core/observer.ts";
 
-function createFakeObserverEnv(initialUrl = "https://example.com/a") {
+function createFakeObserverEnv(initialUrl = "https://example.com/a", withBody = true) {
   let now = 0;
   let nextId = 1;
   const timers = new Map();
@@ -65,7 +65,7 @@ function createFakeObserverEnv(initialUrl = "https://example.com/a") {
     }
   };
 
-  const document = { body: {} };
+  const document = { body: withBody ? {} : null, documentElement: {} };
   const location = { href: initialUrl };
 
   function runDueTimers(targetTime) {
@@ -111,6 +111,9 @@ function createFakeObserverEnv(initialUrl = "https://example.com/a") {
     },
     setUrl(nextUrl) {
       location.href = nextUrl;
+    },
+    setBody(nextBody) {
+      document.body = nextBody;
     },
     triggerMutation() {
       for (const observer of mutationObservers) {
@@ -181,4 +184,27 @@ test("disconnect stops future observer callbacks", () => {
   env.advance(500);
 
   assert.deepEqual(reasons, []);
+});
+
+test("startPageObserver waits for body before starting the DOM observer", () => {
+  const env = createFakeObserverEnv("https://example.com/a", false);
+  env.install();
+  const reasons = [];
+
+  startPageObserver({
+    debounceMs: 50,
+    urlPollMs: 100,
+    onChange: (reason) => reasons.push(reason)
+  });
+
+  env.triggerMutation();
+  env.advance(100);
+  assert.deepEqual(reasons, []);
+
+  env.setBody({});
+  env.triggerMutation();
+  env.triggerMutation();
+  env.advance(50);
+
+  assert.deepEqual(reasons, ["mutation"]);
 });

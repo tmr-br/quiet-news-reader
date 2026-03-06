@@ -28,17 +28,27 @@ export function startPageObserver(options: ObserverOptions): PageObserverHandle 
     schedule("mutation");
   });
 
-  const startMutationObserver = () => {
+  const bootstrapObserver = new MutationObserver(() => {
+    startMutationObserver();
+  });
+
+  const startMutationObserver = (): boolean => {
     if (!document.body) {
-      return;
+      return false;
     }
     mutationObserver.observe(document.body, {
       childList: true,
       subtree: true
     });
+    bootstrapObserver.disconnect();
+    return true;
   };
 
-  startMutationObserver();
+  if (!startMutationObserver() && document.documentElement) {
+    bootstrapObserver.observe(document.documentElement, {
+      childList: true
+    });
+  }
 
   const urlTimer = window.setInterval(() => {
     if (location.href !== lastUrl) {
@@ -57,6 +67,7 @@ export function startPageObserver(options: ObserverOptions): PageObserverHandle 
         window.clearTimeout(timer);
       }
       window.clearInterval(urlTimer);
+      bootstrapObserver.disconnect();
       mutationObserver.disconnect();
       window.removeEventListener("popstate", historyHandler);
       window.removeEventListener("hashchange", historyHandler);

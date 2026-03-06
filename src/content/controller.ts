@@ -4,6 +4,7 @@ import {
   type ContentMessage,
   type ContentStatus
 } from "../core/messaging";
+import { PreloadPipeline } from "../core/preload";
 import { getSettings } from "../core/storage";
 import { startPageObserver } from "../core/observer";
 import { toEffectiveSiteSettings } from "../core/types";
@@ -18,6 +19,7 @@ export interface ContentControllerDeps {
   doc?: Document;
   loc?: Location;
   pipeline?: ApplyPipeline;
+  preloadPipeline?: PreloadPipeline;
   getSettingsFn?: typeof getSettings;
   startPageObserverFn?: typeof startPageObserver;
   toEffectiveSiteSettingsFn?: typeof toEffectiveSiteSettings;
@@ -46,6 +48,7 @@ export function createContentController(
   const doc = deps.doc ?? document;
   const loc = deps.loc ?? location;
   const pipeline = deps.pipeline ?? new ApplyPipeline(doc);
+  const preloadPipeline = deps.preloadPipeline ?? new PreloadPipeline(doc);
   const getSettingsFn = deps.getSettingsFn ?? getSettings;
   const startPageObserverFn = deps.startPageObserverFn ?? startPageObserver;
   const toEffectiveSiteSettingsFn =
@@ -58,39 +61,57 @@ export function createContentController(
 
   let manualOverride: boolean | null = null;
   let lastEvaluatedUrl = loc.href;
+  let refreshSequence = 0;
 
-  async function evaluate(reason: string): Promise<void> {
+  async function refresh(reason: string, phase: "auto" | "full" = "auto"): Promise<void> {
+    const sequence = ++refreshSequence;
     const currentUrl = loc.href;
     const pack = matchRulePackFn(currentUrl);
 
     if (!pack) {
+      if (sequence !== refreshSequence || currentUrl !== loc.href) {
+        return;
+      }
+      preloadPipeline.clear();
       pipeline.unapply();
       return;
     }
 
     const settings = await getSettingsFn();
+    if (sequence !== refreshSequence || currentUrl !== loc.href) {
+      return;
+    }
     const hostname = new URLCtor(currentUrl).hostname;
     const siteSettings = toEffectiveSiteSettingsFn(settings, resolveSiteKeyFn(hostname));
 
     if (!siteSettings.enabled) {
+      preloadPipeline.clear();
       pipeline.unapply();
       return;
     }
 
     if (matchesWildcardPatternsFn(currentUrl, siteSettings.excludePatterns)) {
+      preloadPipeline.clear();
       pipeline.unapply();
       return;
     }
 
     const shouldApply = manualOverride ?? siteSettings.autoApply;
     if (!shouldApply) {
+      preloadPipeline.clear();
       pipeline.unapply();
+      return;
+    }
+
+    if (phase === "auto" && doc.readyState === "loading") {
+      preloadPipeline.apply(pack, siteSettings, settings.global);
       return;
     }
 
     const metrics = pipeline.apply(pack, siteSettings, settings.global);
     if (!metrics.articleFound) {
       pipeline.unapply();
+      preloadPipeline.apply(pack, siteSettings, settings.global);
       if (settings.global.debugMode) {
         console.info("[QNR] skipped: article root not found", {
           reason,
@@ -101,6 +122,7 @@ export function createContentController(
       return;
     }
 
+    preloadPipeline.clear();
     if (settings.global.debugMode) {
       console.info("[QNR] apply", {
         reason,
@@ -113,13 +135,18 @@ export function createContentController(
     }
   }
 
+  async function evaluate(reason: string): Promise<void> {
+    await refresh(reason, "full");
+  }
+
   function currentStatus(): ContentStatus {
     const status = pipeline.getStatus();
     const supported = matchRulePackFn(loc.href) !== null;
+    const applied = status.applied || preloadPipeline.isApplied();
 
     return {
       supported,
-      applied: status.applied,
+      applied,
       rulePackId: status.rulePackId,
       lastUrl: loc.href,
       hiddenCount: status.hiddenCount
@@ -137,8 +164,8 @@ export function createContentController(
 
     if (message.type === MESSAGE_TYPES.CONTENT_TOGGLE) {
       void (async () => {
-        manualOverride = !pipeline.getStatus().applied;
-        await evaluate("toggle-message");
+        manualOverride = !(pipeline.getStatus().applied || preloadPipeline.isApplied());
+        await refresh("toggle-message", "full");
         sendResponse(currentStatus());
       })();
       return true;
@@ -146,7 +173,7 @@ export function createContentController(
 
     if (message.type === MESSAGE_TYPES.CONTENT_REEVALUATE) {
       void (async () => {
-        await evaluate("reevaluate-message");
+        await refresh("reevaluate-message", "full");
         sendResponse(currentStatus());
       })();
       return true;
@@ -167,7 +194,7 @@ export function createContentController(
 
     if (chromeApi.storage?.onChanged?.addListener) {
       chromeApi.storage.onChanged.addListener(() => {
-        void evaluate("storage-change");
+        void refresh("storage-change");
       });
     }
 
@@ -177,20 +204,21 @@ export function createContentController(
           lastEvaluatedUrl = loc.href;
           manualOverride = null;
         }
-        void evaluate(reason);
+        void refresh(reason);
       }
     });
 
     if (doc.readyState === "loading") {
+      void refresh("startup");
       doc.addEventListener(
         "DOMContentLoaded",
         () => {
-          void evaluate("dom-content-loaded");
+          void refresh("dom-content-loaded", "full");
         },
         { once: true }
       );
     } else {
-      void evaluate("startup");
+      void refresh("startup", "full");
     }
   }
 

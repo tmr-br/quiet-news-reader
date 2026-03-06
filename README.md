@@ -76,6 +76,15 @@ pnpm dev
 pnpm test
 ```
 
+Site-specific smoke coverage lives in `test/rules/site-fixtures.test.mjs` with representative HTML
+fixtures under `test/fixtures/sites/`. When adding or retuning a supported newspaper, update the
+corresponding fixture so selector regressions are caught in CI.
+
+Nightly live smoke runs in GitHub Actions via `.github/workflows/nightly-live-smoke.yml`. It builds
+the extension, loads `dist/` as an unpacked Chromium extension through Playwright, opens one live
+article URL per supported newspaper, and stores screenshots/HTML/trace files under
+`test-results/live-smoke/`.
+
 ## Keyboard shortcut
 
 - Command name: `toggle-clean-mode`
